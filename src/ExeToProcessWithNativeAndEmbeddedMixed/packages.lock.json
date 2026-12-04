@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dependencies": {
+    ".NETFramework,Version=v4.7.2": {},
+    ".NETFramework,Version=v4.7.2/win-x86": {},
+    ".NETFramework,Version=v4.7.2/win7-x86": {},
+    "net8.0": {},
+    "net8.0/win-x86": {},
+    "net8.0/win7-x86": {}
+  }
+}
