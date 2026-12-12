@@ -76,10 +76,7 @@ public class GitHubPagesProcessor : ProcessorBase
 
             var projectFileName = GetProjectFileName(BuildContext, gitHubPage);
 
-            CakeContext.TransformConfig(projectFileName, new TransformationCollection 
-            {
-                { "Project/PropertyGroup/PackageVersion", BuildContext.General.Version.NuGet }
-            });
+            UpdateProjectPackageVersion(projectFileName, BuildContext.General.Version.NuGet);
         }        
     }
 

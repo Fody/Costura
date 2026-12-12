@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Xml.Linq;
 
 //-------------------------------------------------------------
 
@@ -330,6 +331,46 @@ private static string GetProjectFileName(BuildContext buildContext, string proje
     // Old behavior
     var fallbackFileName = System.IO.Path.Combine(GetProjectDirectory(projectName), $"{projectName}.{allowedExtensions[0]}");
     return fallbackFileName;
+}
+
+//-------------------------------------------------------------
+
+private static XElement GetOrCreateXmlChild(XElement parent, string name)
+{
+    var childName = parent.Name.Namespace + name;
+    var child = parent.Element(childName);
+    if (child is null)
+    {
+        child = new XElement(childName);
+        parent.Add(child);
+    }
+
+    return child;
+}
+
+private static void UpdateProjectPackageVersion(string path, string version)
+{
+    var document = XDocument.Load(path, LoadOptions.PreserveWhitespace);
+    var project = document.Root;
+    if (project is null || project.Name.LocalName != "Project")
+    {
+        throw new InvalidOperationException($"Project root element was not found in '{path}'");
+    }
+
+    var packageVersions = project.Elements(project.Name.Namespace + "PropertyGroup")
+        .Elements(project.Name.Namespace + "PackageVersion")
+        .ToList();
+    if (packageVersions.Count == 0)
+    {
+        var propertyGroup = GetOrCreateXmlChild(project, "PropertyGroup");
+        packageVersions.Add(GetOrCreateXmlChild(propertyGroup, "PackageVersion"));
+    }
+
+    foreach (var packageVersion in packageVersions)
+    {
+        packageVersion.Value = version;
+    }
+    document.Save(path, SaveOptions.DisableFormatting);
 }
 
 //-------------------------------------------------------------

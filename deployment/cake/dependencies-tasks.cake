@@ -79,10 +79,7 @@ public class DependenciesProcessor : ProcessorBase
 
             var projectFileName = GetProjectFileName(BuildContext, dependency);
 
-            CakeContext.TransformConfig(projectFileName, new TransformationCollection 
-            {
-                { "Project/PropertyGroup/PackageVersion", BuildContext.General.Version.NuGet }
-            });
+            UpdateProjectPackageVersion(projectFileName, BuildContext.General.Version.NuGet);
         }
     }
 

@@ -7,8 +7,36 @@ public class GitHubSourceControl : ISourceControl
         BuildContext = buildContext;
 
         ApiKey = buildContext.BuildServer.GetVariable("GitHubApiKey", buildContext.General.Repository.Password, showValue: false);
-        OwnerName = buildContext.BuildServer.GetVariable("GitHubOwnerName", buildContext.General.Copyright.Company, showValue: true);
-        ProjectName = buildContext.BuildServer.GetVariable("GitHubProjectName", buildContext.General.Solution.Name, showValue: true);
+        if (string.IsNullOrWhiteSpace(ApiKey))
+        {
+            ApiKey = buildContext.BuildServer.GetVariable("GITHUB_TOKEN", showValue: false);
+        }
+
+        OwnerName = buildContext.BuildServer.GetVariable("GitHubOwnerName", showValue: true);
+        ProjectName = buildContext.BuildServer.GetVariable("GitHubProjectName", showValue: true);
+
+        if (string.IsNullOrWhiteSpace(OwnerName) || string.IsNullOrWhiteSpace(ProjectName))
+        {
+            var repository = buildContext.BuildServer.GetVariable("GITHUB_REPOSITORY", showValue: true);
+            if (!string.IsNullOrWhiteSpace(repository))
+            {
+                var parts = repository.Split('/');
+                if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]) || string.IsNullOrWhiteSpace(parts[1]))
+                {
+                    throw new InvalidOperationException("GITHUB_REPOSITORY must be in the format 'owner/repository'.");
+                }
+
+                if (string.IsNullOrWhiteSpace(OwnerName))
+                {
+                    OwnerName = parts[0];
+                }
+
+                if (string.IsNullOrWhiteSpace(ProjectName))
+                {
+                    ProjectName = parts[1];
+                }
+            }
+        }
 
         if (!string.IsNullOrWhiteSpace(ApiKey) &&
             !string.IsNullOrWhiteSpace(OwnerName) &&
@@ -48,9 +76,6 @@ public class GitHubSourceControl : ISourceControl
 
     private void UpdateStatus(GitHubStatusState state, string context, string description)
     {
-        // Disabled for now
-        return;
-
         if (!IsAvailable)
         {
             return;
