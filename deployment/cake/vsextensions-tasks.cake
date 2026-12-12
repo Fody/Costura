@@ -55,11 +55,18 @@ public class VsExtensionsProcessor : ProcessorBase
             // Step 1: update vsix manifest
             var vsixManifestFileName = System.IO.Path.Combine(projectDirectory, "source.extension.vsixmanifest");
 
-            CakeContext.TransformConfig(vsixManifestFileName, new TransformationCollection 
+            var document = XDocument.Load(vsixManifestFileName, LoadOptions.PreserveWhitespace);
+            var packageManifest = document.Root;
+            if (packageManifest is null || packageManifest.Name.LocalName != "PackageManifest")
             {
-                { "PackageManifest/Metadata/Identity/@Version", version },
-                { "PackageManifest/Metadata/Identity/@Publisher", BuildContext.VsExtensions.PublisherName }
-            });
+                throw new InvalidOperationException($"PackageManifest root element was not found in '{vsixManifestFileName}'");
+            }
+
+            var metadata = GetOrCreateXmlChild(packageManifest, "Metadata");
+            var identity = GetOrCreateXmlChild(metadata, "Identity");
+            identity.SetAttributeValue("Version", version);
+            identity.SetAttributeValue("Publisher", BuildContext.VsExtensions.PublisherName);
+            document.Save(vsixManifestFileName, SaveOptions.DisableFormatting);
         }        
     }
 
