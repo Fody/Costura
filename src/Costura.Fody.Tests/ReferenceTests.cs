@@ -6,6 +6,7 @@
         [Arguments(@"C:\Source\Catel.Core\output\Catel.Core.dll", "Catel.Core.dll")]
         [Arguments(@"C:\Source\Catel.Core\output\nl\Catel.Core.resources.dll", "nl/Catel.Core.resources.dll")]
         [Arguments(@"C:\Source\Catel.Core\output\runtimes\win-x64\Catel.Core.dll", "runtimes/win-x64/Catel.Core.dll")]
+        [Arguments(@"C:\Source\Example\bin\Release\Example_resources.dll", "Example_resources.dll")]
         public async Task RelativePath(string input, string expectedOutput)
         {
             var reference = new Reference(input, useRuntimeReferencePaths: true);
@@ -17,6 +18,7 @@
         [Arguments(@"C:\Source\Catel.Core\output\Catel.Core.dll", "Catel.Core.dll")]
         [Arguments(@"C:\Source\Catel.Core\output\nl\Catel.Core.resources.dll", "nl/Catel.Core.resources.dll")]
         [Arguments(@"C:\Source\Catel.Core\output\runtimes\win-x64\Catel.Core.dll", "Catel.Core.dll")]
+        [Arguments(@"C:\Source\Example\bin\Release\Example_resources.dll", "Example_resources.dll")]
         public async Task RelativePath_UseNonRuntimeReferencePath(string input, string expectedOutput)
         {
             var reference = new Reference(input, useRuntimeReferencePaths: false);
@@ -72,6 +74,7 @@
         [Arguments(@"C:\Source\Catel.Core\output\Catel.Core.dll", false)]
         [Arguments(@"C:\Source\Catel.Core\output\nl\Catel.Core.resources.dll", true)]
         [Arguments(@"C:\Source\Catel.Core\output\runtimes\win-x64\Catel.Core.dll", false)]
+        [Arguments(@"C:\Source\Example\bin\Release\Example_resources.dll", false)]
         public async Task IsResourcesAssembly(string input, bool expectedOutput)
         {
             var reference = new Reference(input, useRuntimeReferencePaths: true);
@@ -83,11 +86,23 @@
         [Arguments(@"C:\Source\Catel.Core\output\Catel.Core.dll", false)]
         [Arguments(@"C:\Source\Catel.Core\output\nl\Catel.Core.resources.dll", true)]
         [Arguments(@"C:\Source\Catel.Core\output\runtimes\win-x64\Catel.Core.dll", false)]
+        [Arguments(@"C:\Source\Example\bin\Release\Example_resources.dll", false)]
         public async Task IsResourcesAssembly_UseNonRuntimeReferencePath(string input, bool expectedOutput)
         {
             var reference = new Reference(input, useRuntimeReferencePaths: false);
 
             await Assert.That(reference.IsResourcesAssembly).IsEqualTo(expectedOutput);
+        }
+
+        [Test]
+        [Arguments(@"C:\Source\Catel.Core\output\Catel.Core.dll", "costura.catel.core.dll")]
+        [Arguments(@"C:\Source\Catel.Core\output\nl\Catel.Core.resources.dll", "costura.nl.catel.core.resources.dll")]
+        [Arguments(@"C:\Source\Example\bin\Release\Example_resources.dll", "costura.example_resources.dll")]
+        public async Task PredictedResourceName(string input, string expectedOutput)
+        {
+            var reference = new Reference(input, useRuntimeReferencePaths: false);
+
+            await Assert.That(reference.PredictedResourceName).IsEqualTo(expectedOutput);
         }
     }
 }

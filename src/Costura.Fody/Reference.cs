@@ -70,7 +70,7 @@ public class Reference
             directoryName = Path.GetFileName(parentDirectory);
         }
 
-        IsResourcesAssembly = relativeFileName.EndsWith("resources.dll");
+        IsResourcesAssembly = relativeFileName.EndsWith(".resources.dll");
         IsRuntimeReference = useRuntimeReferencePaths && directoryName.Equals(RuntimesFolderName, StringComparison.OrdinalIgnoreCase);
 
         if (IsRuntimeReference)
