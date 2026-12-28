@@ -207,7 +207,7 @@ Costura by default will load as part of the module initialization. This flag dis
 
 ### IgnoreSatelliteAssemblies
 
-Costura will by default use assemblies with a name like 'resources.dll' as a satellite resource and prepend the output path. This flag disables that behavior.
+Costura will by default use assemblies with a name ending with '.resources.dll' as a satellite resource and prepend the output path. This flag disables that behavior.
 
 Be advised, that **DLL** project assembly names ending with '.resources' (resulting in `*.resources.dll` will lead to errors when this flag set to `false`.
 
